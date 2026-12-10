@@ -1,0 +1,68 @@
+{
+ "SAO-MAD-RT": [
+  3568
+ ],
+ "SAO-LIS-RT": [
+  3963
+ ],
+ "SAO-BCN-RT": [
+  3997
+ ],
+ "SAO-ROM-RT": [
+  4273
+ ],
+ "SAO-PAR-RT": [
+  4288
+ ],
+ "SAO-OPO-RT": [
+  4740
+ ],
+ "SAO-LON-RT": [
+  4856
+ ],
+ "SAO-MIL-RT": [
+  4977
+ ],
+ "SAO-NAP-RT": [
+  5548
+ ],
+ "SAO-ALC-RT": [
+  5594
+ ],
+ "SAO-NCE-RT": [
+  6135
+ ],
+ "SAO-PRG-RT": [
+  6987
+ ],
+ "SAO-BPS-RT": [
+  609
+ ],
+ "SAO-SSA-RT": [
+  641
+ ],
+ "SAO-REC-RT": [
+  671
+ ],
+ "SAO-JDO-RT": [
+  789
+ ],
+ "SAO-FOR-RT": [
+  795
+ ],
+ "CWB-SSA-RT": [
+  1143
+ ],
+ "SAO-MCZ-RT": [
+  1161
+ ],
+ "SAO-FEN-RT": [
+  1307
+ ],
+ "CWB-REC-RT": [
+  1576
+ ],
+ "CWB-MCZ-RT": [
+  1821
+ ]
+}
