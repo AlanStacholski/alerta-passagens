@@ -95,7 +95,7 @@ alertas:
   - nome: Novo alerta (Só Ida)
     nacional_somente_de:
       - CWB
-    ativo: true
+    ativo: false
     origem:
       - CWB
       - GRU
