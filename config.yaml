@@ -93,10 +93,17 @@ alertas:
   - nome: Novo alerta (Só Ida)
     ativo: true
     origem:
-      - SAO
-      - BHZ
-      - RIO
       - CWB
+      - GRU
+      - VCP
+      - GIG
+      - BSB
+      - CNF
+      - FLN
+      - IGU
+      - IGR
+      - POA
+      - REC
     destino:
       continentes:
         - america_do_sul
