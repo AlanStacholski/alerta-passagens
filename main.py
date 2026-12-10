@@ -280,6 +280,10 @@ def main():
 
         for k, voo in sorted(melhores.items(), key=lambda kv: kv[1]["price"]):
             motivos = avaliar(voo, a, hist, ida_e_volta, todos.get(k, []))
+            pais = cidades.get(voo["destination"], {}).get("pais", "")
+            meta = (cfg.get("metas_pais") or {}).get(pais)
+            if ida_e_volta and meta and voo["price"] <= meta:
+                motivos.append(f"abaixo da meta para {pais} ({meta})")
             registrar(hist, voo, ida_e_volta)
             id_alerta = f"{a['nome']}|{k}|{voo['departure_at'][:10]}|{voo['price']}"
             if motivos and id_alerta not in enviados:
