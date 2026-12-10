@@ -15,9 +15,9 @@ alertas:
     ativo: true
     origem:
       - SAO
-      - BFH
       - BHZ
       - RIO
+      - CWB
     destino:
       continentes:
         - america_do_sul
@@ -80,4 +80,4 @@ alertas:
     partida_ate: '2027-12-18'
     dias_min: 6
     dias_max: 10
-    queda_minima_pct: 45
+    queda_minima_pct: 35
