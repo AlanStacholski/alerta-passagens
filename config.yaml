@@ -6,6 +6,7 @@ alertas:
     ativo: false
     origem:
       - GRU
+      - CWB
     destino: {}
     partida_de: '2027-01-01'
     partida_ate: '2027-03-31'
