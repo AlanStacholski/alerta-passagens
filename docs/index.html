@@ -190,7 +190,7 @@ async function carregar() {
     toast("Erro ao carregar: " + e.message, 6000); return;
   }
   show("lista"); renderLista();
-  gh("/contents/dados/cidades.json").then(f => { cidades = JSON.parse(b64d(f.content)); }).catch(()=>{
+  gh("/contents/dados/cidades.json").then(f => { cidades = JSON.parse(b64d(f.content)); renderLista(); }).catch(()=>{
     fetch("https://raw.githubusercontent.com/"+REPO+"/main/dados/cidades.json").then(r=>r.json()).then(j=>cidades=j).catch(()=>{});
   });
   gh("/contents/dados/enviados.json").then(f => renderRecent(JSON.parse(b64d(f.content)))).catch(()=>$("recent").textContent="Nenhum ainda.");
