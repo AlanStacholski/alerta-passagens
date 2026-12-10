@@ -36,33 +36,480 @@
   6987
  ],
  "SAO-BPS-RT": [
-  609
+  609,
+  618
  ],
  "SAO-SSA-RT": [
-  641
+  641,
+  614
  ],
  "SAO-REC-RT": [
-  671
+  671,
+  662
  ],
  "SAO-JDO-RT": [
+  789,
   789
  ],
  "SAO-FOR-RT": [
-  795
+  795,
+  890
  ],
  "CWB-SSA-RT": [
   1143
  ],
  "SAO-MCZ-RT": [
-  1161
+  1161,
+  699
  ],
  "SAO-FEN-RT": [
-  1307
+  1307,
+  2706
  ],
  "CWB-REC-RT": [
+  1576,
   1576
  ],
  "CWB-MCZ-RT": [
-  1821
+  1821,
+  1828
+ ],
+ "POA-FLN-RT": [
+  259
+ ],
+ "FLN-SAO-RT": [
+  268
+ ],
+ "SAO-FLN-RT": [
+  279
+ ],
+ "SAO-POA-RT": [
+  285
+ ],
+ "POA-SAO-RT": [
+  285
+ ],
+ "SAO-CWB-RT": [
+  319
+ ],
+ "BHZ-SAO-RT": [
+  324
+ ],
+ "SAO-NVT-RT": [
+  330
+ ],
+ "SAO-RAO-RT": [
+  335
+ ],
+ "SAO-JOI-RT": [
+  336
+ ],
+ "SAO-BHZ-RT": [
+  355
+ ],
+ "SAO-VIX-RT": [
+  371
+ ],
+ "CWB-SAO-RT": [
+  374
+ ],
+ "BSB-SAO-RT": [
+  375
+ ],
+ "BSB-BHZ-RT": [
+  382
+ ],
+ "FLN-POA-RT": [
+  382
+ ],
+ "RIO-CWB-RT": [
+  385
+ ],
+ "BSB-VIX-RT": [
+  386
+ ],
+ "SAO-BSB-RT": [
+  401
+ ],
+ "SAO-PFB-RT": [
+  405
+ ],
+ "SAO-GYN-RT": [
+  419
+ ],
+ "BSB-FLN-RT": [
+  428
+ ],
+ "SAO-LDB-RT": [
+  432
+ ],
+ "CWB-RIO-RT": [
+  433
+ ],
+ "SAO-RIO-RT": [
+  434
+ ],
+ "SAO-XAP-RT": [
+  447
+ ],
+ "RIO-SAO-RT": [
+  449
+ ],
+ "POA-BHZ-RT": [
+  458
+ ],
+ "RIO-VIX-RT": [
+  460
+ ],
+ "FLN-RIO-RT": [
+  485
+ ],
+ "SAO-CXJ-RT": [
+  487
+ ],
+ "BHZ-CWB-RT": [
+  565
+ ],
+ "SAO-MGF-RT": [
+  567
+ ],
+ "BSB-RIO-RT": [
+  574
+ ],
+ "RIO-POA-RT": [
+  579
+ ],
+ "RIO-FLN-RT": [
+  589
+ ],
+ "REC-PNZ-RT": [
+  615
+ ],
+ "BSB-CWB-RT": [
+  620
+ ],
+ "FLN-BHZ-RT": [
+  643
+ ],
+ "SAO-BEL-RT": [
+  644
+ ],
+ "SAO-PET-RT": [
+  647
+ ],
+ "POA-RIO-RT": [
+  665
+ ],
+ "RIO-SSA-RT": [
+  684
+ ],
+ "BSB-REC-RT": [
+  713
+ ],
+ "POA-CWB-RT": [
+  724
+ ],
+ "CWB-MGF-RT": [
+  776
+ ],
+ "REC-FOR-RT": [
+  785
+ ],
+ "SAO-SLZ-RT": [
+  820
+ ],
+ "IGU-RIO-RT": [
+  852
+ ],
+ "RIO-FOR-RT": [
+  855
+ ],
+ "BSB-BPS-RT": [
+  871
+ ],
+ "BSB-BEL-RT": [
+  877
+ ],
+ "BHZ-RIO-RT": [
+  878
+ ],
+ "BSB-PHB-RT": [
+  883
+ ],
+ "SAO-AJU-RT": [
+  884
+ ],
+ "BHZ-FLN-RT": [
+  920
+ ],
+ "FLN-PMW-RT": [
+  926
+ ],
+ "BHZ-BEL-RT": [
+  938
+ ],
+ "BHZ-SSA-RT": [
+  969
+ ],
+ "RIO-JPA-RT": [
+  998
+ ],
+ "BSB-SSA-RT": [
+  998
+ ],
+ "SAO-IGU-RT": [
+  1010
+ ],
+ "RIO-SLZ-RT": [
+  1019
+ ],
+ "BHZ-BPS-RT": [
+  1103
+ ],
+ "BSB-JPA-RT": [
+  1106
+ ],
+ "REC-SAO-RT": [
+  1110
+ ],
+ "POA-SSA-RT": [
+  1140
+ ],
+ "RIO-REC-RT": [
+  1142
+ ],
+ "SAO-MAO-RT": [
+  1164
+ ],
+ "REC-RIO-RT": [
+  1178
+ ],
+ "FLN-BEL-RT": [
+  1184
+ ],
+ "BSB-IGU-RT": [
+  1192
+ ],
+ "RIO-CGR-RT": [
+  1198
+ ],
+ "BSB-SLZ-RT": [
+  1200
+ ],
+ "RIO-BPS-RT": [
+  1204
+ ],
+ "BSB-FOR-RT": [
+  1206
+ ],
+ "FLN-SSA-RT": [
+  1217
+ ],
+ "POA-REC-RT": [
+  1217
+ ],
+ "SAO-MOC-RT": [
+  1227
+ ],
+ "RIO-BSB-RT": [
+  1228
+ ],
+ "RIO-MVD-RT": [
+  1243
+ ],
+ "BSB-POA-RT": [
+  1265
+ ],
+ "RIO-MCZ-RT": [
+  1285
+ ],
+ "SAO-NAT-RT": [
+  1313
+ ],
+ "BSB-NAT-RT": [
+  1317
+ ],
+ "CWB-BPS-RT": [
+  1319
+ ],
+ "CWB-SLZ-RT": [
+  1334
+ ],
+ "RIO-NAT-RT": [
+  1341
+ ],
+ "IGU-MAO-RT": [
+  1350
+ ],
+ "BHZ-REC-RT": [
+  1371
+ ],
+ "REC-FEN-RT": [
+  1395
+ ],
+ "FLN-SLZ-RT": [
+  1405
+ ],
+ "REC-CWB-RT": [
+  1435
+ ],
+ "BHZ-MCZ-RT": [
+  1457
+ ],
+ "REC-SSA-RT": [
+  1466
+ ],
+ "CWB-JPA-RT": [
+  1479
+ ],
+ "REC-MVF-RT": [
+  1517
+ ],
+ "FLN-JPA-RT": [
+  1536
+ ],
+ "RIO-PMW-RT": [
+  1569
+ ],
+ "FLN-SCL-RT": [
+  1582
+ ],
+ "BHZ-AJU-RT": [
+  1599
+ ],
+ "FLN-IGU-RT": [
+  1613
+ ],
+ "IGU-FOR-RT": [
+  1636
+ ],
+ "REC-BEL-RT": [
+  1662
+ ],
+ "SAO-SCL-RT": [
+  1665
+ ],
+ "SAO-BVB-RT": [
+  1672
+ ],
+ "IGU-MCZ-RT": [
+  1672
+ ],
+ "RIO-IGU-RT": [
+  1714
+ ],
+ "SAO-JPA-RT": [
+  1718
+ ],
+ "FLN-BUE-RT": [
+  1732
+ ],
+ "IGU-FLN-RT": [
+  1735
+ ],
+ "SAO-BUE-RT": [
+  1741
+ ],
+ "CWB-STM-RT": [
+  1766
+ ],
+ "POA-BUE-RT": [
+  1883
+ ],
+ "CWB-FOR-RT": [
+  1989
+ ],
+ "IGU-SCL-RT": [
+  1996
+ ],
+ "POA-SCL-RT": [
+  2061
+ ],
+ "REC-POA-RT": [
+  2152
+ ],
+ "CWB-SCL-RT": [
+  2180
+ ],
+ "FLN-BRC-RT": [
+  2273
+ ],
+ "SAO-MVD-RT": [
+  2282
+ ],
+ "FLN-CJC-RT": [
+  2308
+ ],
+ "SAO-ASU-RT": [
+  2368
+ ],
+ "RIO-CPV-RT": [
+  2385
+ ],
+ "REC-BUE-RT": [
+  2411
+ ],
+ "SAO-CUN-RT": [
+  2478
+ ],
+ "POA-PVH-RT": [
+  2555
+ ],
+ "REC-IGU-RT": [
+  2593
+ ],
+ "BHZ-BUE-RT": [
+  2601
+ ],
+ "SAO-CUZ-RT": [
+  2610
+ ],
+ "SAO-PUJ-RT": [
+  2619
+ ],
+ "RIO-BUE-RT": [
+  2698
+ ],
+ "BSB-BUE-RT": [
+  2704
+ ],
+ "SAO-SJO-RT": [
+  2721
+ ],
+ "SAO-ORL-RT": [
+  2732
+ ],
+ "SAO-TPA-RT": [
+  2754
+ ],
+ "SAO-LIM-RT": [
+  2847
+ ],
+ "SAO-MIA-RT": [
+  2854
+ ],
+ "SAO-BOG-RT": [
+  2957
+ ],
+ "FLN-REC-RT": [
+  3170
+ ],
+ "BHZ-JPA-RT": [
+  3174
+ ],
+ "POA-JPA-RT": [
+  3175
+ ],
+ "SAO-NYC-RT": [
+  3187
+ ],
+ "SAO-FLN-OW": [
+  128
+ ],
+ "SAO-POA-OW": [
+  137
+ ],
+ "FLN-SAO-OW": [
+  155
  ]
 }
