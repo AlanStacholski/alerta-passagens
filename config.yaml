@@ -13,8 +13,6 @@ alertas:
     preco_maximo: 250
     queda_minima_pct: 50
   - nome: Novo alerta
-    nacional_somente_de:
-      - CWB
     ativo: true
     origem:
       - BHZ
@@ -29,6 +27,8 @@ alertas:
       - IGR
       - POA
       - REC
+    nacional_somente_de:
+      - CWB
     destino:
       continentes:
         - america_do_sul
@@ -87,8 +87,8 @@ alertas:
           - SY
           - PS
           - IL
-    partida_de: '2026-12-20'
-    partida_ate: '2027-06-30'
+    partida_de: '2027-12-11'
+    partida_ate: '2027-12-18'
     dias_min: 6
     dias_max: 10
     queda_minima_pct: 35
