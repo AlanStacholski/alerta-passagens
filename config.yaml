@@ -19,6 +19,7 @@ alertas:
       - BHZ
       - RIO
       - CWB
+      - GRU
     destino:
       continentes:
         - america_do_sul
