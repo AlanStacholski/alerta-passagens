@@ -81,3 +81,73 @@ alertas:
     dias_min: 6
     dias_max: 10
     queda_minima_pct: 35
+  - nome: Novo alerta (cópia)
+    ativo: true
+    origem:
+      - SAO
+      - BHZ
+      - RIO
+      - CWB
+    destino:
+      continentes:
+        - america_do_sul
+        - america_do_norte
+        - europa
+      regioes:
+        - america_do_sul
+        - america_central
+        - caribe
+        - america_do_norte
+        - europa_ocidental
+        - europa_central
+        - europa_norte
+        - europa_sul
+        - europa_leste
+      paises:
+        - PT
+        - GB
+        - FR
+        - GR
+        - IT
+        - DE
+        - CH
+        - ES
+        - UY
+        - AR
+        - CL
+        - PE
+      estados:
+        - SC
+      excluir:
+        paises:
+          - JO
+          - ZA
+          - CF
+          - RU
+          - BY
+          - UA
+          - CN
+          - KP
+          - KR
+          - JP
+          - NZ
+          - NC
+          - PG
+          - GN
+          - GQ
+          - GW
+          - DZ
+          - BO
+          - BW
+          - KH
+          - CV
+          - KZ
+          - AF
+          - SY
+          - PS
+          - IL
+    partida_de: '2027-12-11'
+    partida_ate: '2027-12-18'
+    dias_min: 6
+    dias_max: 10
+    queda_minima_pct: 35
