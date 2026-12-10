@@ -199,14 +199,21 @@ def telegram(texto):
     )
 
 
+def link_google(voo):
+    ida = voo["departure_at"][:10]
+    volta = (voo.get("return_at") or "")[:10]
+    return (f"https://www.google.com/travel/flights?q=Flights%20from%20{voo.get('origin_airport') or voo['origin']}"
+            f"%20to%20{voo.get('destination_airport') or voo['destination']}%20on%20{ida}"
+            + (f"%20returning%20{volta}" if volta else ""))
+
+
 def formatar(voo, a, motivos, cidades, moeda):
     nome = lambda c: cidades.get(c, {}).get("nome", c)
     ida = voo["departure_at"][:10]
     volta = voo.get("return_at", "")[:10]
     escalas = voo.get("transfers", 0)
     link = "https://www.aviasales.com" + voo.get("link", "")
-    google = (f"https://www.google.com/travel/flights?q=Flights%20from%20{voo['origin']}"
-              f"%20to%20{voo['destination']}%20on%20{ida}" + (f"%20returning%20{volta}" if volta else ""))
+    google = link_google(voo)
     return (
         f"🔥 <b>{a['nome']}</b>\n"
         f"✈️ {nome(voo['origin'])} ({voo.get('origin_airport', voo['origin'])}) → "
@@ -292,7 +299,8 @@ def main():
                 nome = lambda c: cidades.get(c, {}).get("nome", c)
                 volta = (v.get("return_at") or "")[:10]
                 linhas.append(f"  • {nome(v['origin'])} → {nome(v['destination'])} · {v['departure_at'][:10]}"
-                              + (f" ↩ {volta}" if volta else "") + f" · <b>{v['price']} {moeda.upper()}</b>")
+                              + (f" ↩ {volta}" if volta else "") + f" · <b>{v['price']} {moeda.upper()}</b>"
+                              + f' · <a href="{link_google(v)}">Google Flights</a>')
         telegram("\n".join(linhas))
     elif MANUAL:
         telegram(f"✅ Busca concluída: {total} promoção(ões) enviada(s).")
