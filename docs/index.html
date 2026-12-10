@@ -107,6 +107,10 @@
     <fieldset><legend>🛫 Origem</legend>
       <div class="ac"><input id="fOrigemIn" placeholder="Digite cidade ou código (ex: São Paulo, GRU)"></div>
       <div class="chips" id="fOrigem"></div>
+      <label style="margin-top:12px">Voos dentro do Brasil só saindo de</label>
+      <div class="ac"><input id="fNacIn" placeholder="Ex: Curitiba (vazio = qualquer origem)"></div>
+      <div class="chips" id="fNac"></div>
+      <p class="sub">Se preencher, viagens nacionais só alertam saindo destas cidades/aeroportos. Internacionais não são afetadas.</p>
     </fieldset>
 
     <fieldset><legend>🛬 Destino</legend>
@@ -214,7 +218,8 @@ function resumo(a) {
   const dest = partes.length ? partes.join(", ") : "qualquer destino";
   const dur = a.dias_min||a.dias_max ? ` · ${a.dias_min||1}–${a.dias_max||"∞"} dias` : " · só ida";
   const preco = a.preco_maximo ? ` · até ${a.preco_maximo}` : "";
-  return `${(a.origem||[]).join(", ")} → ${dest} · ${fmtD(a.partida_de)} a ${fmtD(a.partida_ate)}${dur}${preco} · queda ${a.queda_minima_pct??30}%`;
+  const nac = a.nacional_somente_de?.length ? ` · nacionais só de ${a.nacional_somente_de.join(", ")}` : "";
+  return `${(a.origem||[]).join(", ")} → ${dest}${nac} · ${fmtD(a.partida_de)} a ${fmtD(a.partida_ate)}${dur}${preco} · queda ${a.queda_minima_pct??30}%`;
 }
 const fmtD = d => d ? String(d).split("-").reverse().join("/") : "?";
 const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -319,6 +324,7 @@ function abrir(i) {
   $("edTitle").textContent = i >= 0 ? "Editar alerta" : "Novo alerta";
   $("fNome").value = a.nome || "";
   state.fOrigem = (a.origem||[]).map(String); chips("fOrigem","",cidLabel);
+  state.fNac = (a.nacional_somente_de||[]).map(String); chips("fNac","",cidLabel);
   state.fPais = (d.paises||[]).map(String); chips("fPais","",paisLabel);
   state.fCid = (d.cidades||[]).map(String); chips("fCid","",cidLabel);
   state.fAer = (d.aeroportos||[]).map(String); chips("fAer");
@@ -342,6 +348,7 @@ function coletar() {
   if (!state.fOrigem?.length) return toast("Adicione pelo menos uma origem."), null;
   if (!$("fDe").value || !$("fAte").value || $("fAte").value < $("fDe").value) return toast("Confira as datas."), null;
   const a = {nome, ativo: editIdx>=0 ? cfg.alertas[editIdx].ativo !== false : true, origem: state.fOrigem};
+  if (state.fNac?.length) a.nacional_somente_de = state.fNac;
   const d = {};
   const put = (k,v) => { if (v && v.length) d[k] = v; };
   put("continentes", getChecks("fCont")); put("regioes", getChecks("fReg")); put("paises", state.fPais);
@@ -393,6 +400,7 @@ $("btnRun").onclick = async () => {
 
 autocomplete("fOrigemIn","fOrigem",sugestCidades,cidLabel);
 autocomplete("fCidIn","fCid",sugestCidades,cidLabel);
+autocomplete("fNacIn","fNac",sugestCidades,cidLabel);
 autocomplete("fPaisIn","fPais",sugestPaises,paisLabel);
 autocomplete("fExIn","fEx",sugestPaises,paisLabel,"ex");
 autocomplete("fAerIn","fAer",null,v=>v);

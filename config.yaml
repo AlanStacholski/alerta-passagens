@@ -13,6 +13,8 @@ alertas:
     preco_maximo: 250
     queda_minima_pct: 50
   - nome: Novo alerta
+    nacional_somente_de:
+      - CWB
     ativo: true
     origem:
       - BHZ
@@ -91,6 +93,8 @@ alertas:
     dias_max: 10
     queda_minima_pct: 35
   - nome: Novo alerta (Só Ida)
+    nacional_somente_de:
+      - CWB
     ativo: true
     origem:
       - CWB

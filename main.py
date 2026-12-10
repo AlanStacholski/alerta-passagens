@@ -149,6 +149,17 @@ def passa_datas(voo, a):
     return True
 
 
+def passa_nacional(voo, a, cidades):
+    """Voo dentro do Brasil só vale se sair de uma das origens permitidas."""
+    permitidas = lista(a.get("nacional_somente_de"))
+    if not permitidas:
+        return True
+    destino_br = cidades.get(voo.get("destination", ""), {}).get("pais") == "BR"
+    if not destino_br:
+        return True
+    return any(str(voo.get(c, "")).lower() in permitidas for c in ("origin", "origin_airport"))
+
+
 # ---------- detecção de promoção ----------
 def chave_rota(voo, ida_e_volta):
     return f'{voo["origin"]}-{voo["destination"]}-{"RT" if ida_e_volta else "OW"}'
@@ -247,7 +258,8 @@ def main():
                 tarefas)
             for voos in resultados:
                 for voo in voos:
-                    if not passa_datas(voo, a) or not passa_destino(voo, a.get("destino"), cidades):
+                    if not passa_datas(voo, a) or not passa_destino(voo, a.get("destino"), cidades) \
+                            or not passa_nacional(voo, a, cidades):
                         continue
                     if a.get("max_escalas") is not None and voo.get("transfers", 0) > a["max_escalas"]:
                         continue
