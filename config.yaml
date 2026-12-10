@@ -85,8 +85,8 @@ alertas:
           - SY
           - PS
           - IL
-    partida_de: '2027-12-11'
-    partida_ate: '2027-12-18'
+    partida_de: '2026-12-20'
+    partida_ate: '2027-06-30'
     dias_min: 6
     dias_max: 10
     queda_minima_pct: 35
@@ -162,6 +162,6 @@ alertas:
           - SY
           - PS
           - IL
-    partida_de: '2027-12-11'
-    partida_ate: '2027-12-18'
+    partida_de: '2026-12-20'
+    partida_ate: '2027-06-30'
     queda_minima_pct: 35
