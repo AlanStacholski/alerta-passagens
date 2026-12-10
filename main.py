@@ -8,6 +8,7 @@ import os
 import statistics
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -30,6 +31,7 @@ CIDADES_CACHE = BASE / "dados" / "cidades.json"
 TP_TOKEN = os.environ.get("TRAVELPAYOUTS_TOKEN", "")
 TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 TG_CHAT = os.environ.get("TELEGRAM_CHAT_ID", "")
+MANUAL = os.environ.get("MANUAL", "").lower() == "true"
 API = "https://api.travelpayouts.com/aviasales/v3/prices_for_dates"
 
 
@@ -209,6 +211,9 @@ def main():
     limite = (datetime.now() - timedelta(days=10)).isoformat()
     enviados = {k: v for k, v in enviados.items() if v > limite}
     total = 0
+    resumo_manual = []
+    if MANUAL:
+        telegram("🔎 Busca manual iniciada…")
 
     for a in cfg["alertas"]:
         if a.get("ativo") is False:
@@ -225,19 +230,24 @@ def main():
             consultas.append(None)  # busca "qualquer destino" e filtra depois
         print(f"> {a['nome']}")
         melhores = {}
-        for origem in [o.upper() for o in lista(a["origem"])]:
-            for destino in consultas:
-                for mes in meses_entre(a["_de"], a["_ate"]):
-                    for voo in buscar(origem, destino, mes, ida_e_volta, moeda,
-                                      a.get("somente_direto", False)):
-                        if not passa_datas(voo, a) or not passa_destino(voo, a.get("destino"), cidades):
-                            continue
-                        if a.get("max_escalas") is not None and voo.get("transfers", 0) > a["max_escalas"]:
-                            continue
-                        k = chave_rota(voo, ida_e_volta)
-                        if k not in melhores or voo["price"] < melhores[k]["price"]:
-                            melhores[k] = voo
-                    time.sleep(0.3)
+        tarefas = [(o.upper(), d, m) for o in lista(a["origem"]) for d in consultas
+                   for m in meses_entre(a["_de"], a["_ate"])]
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            resultados = pool.map(
+                lambda t: buscar(t[0], t[1], t[2], ida_e_volta, moeda, a.get("somente_direto", False)),
+                tarefas)
+            for voos in resultados:
+                for voo in voos:
+                    if not passa_datas(voo, a) or not passa_destino(voo, a.get("destino"), cidades):
+                        continue
+                    if a.get("max_escalas") is not None and voo.get("transfers", 0) > a["max_escalas"]:
+                        continue
+                    k = chave_rota(voo, ida_e_volta)
+                    if k not in melhores or voo["price"] < melhores[k]["price"]:
+                        melhores[k] = voo
+        print(f"  {len(tarefas)} consultas, {len(melhores)} rotas")
+        if MANUAL:
+            resumo_manual.append((a, sorted(melhores.values(), key=lambda v: v["price"])[:3]))
 
         for k, voo in sorted(melhores.items(), key=lambda kv: kv[1]["price"]):
             motivos = avaliar(voo, a, hist, ida_e_volta)
@@ -249,6 +259,21 @@ def main():
                 total += 1
                 if total >= cfg.get("max_alertas_por_execucao", 15):
                     break
+
+    if MANUAL and total == 0:
+        linhas = ["✅ Busca concluída: nenhuma promoção <b>nova</b>. Melhores preços agora:"]
+        for a, voos in resumo_manual:
+            linhas.append(f"\n<b>{a['nome']}</b>")
+            if not voos:
+                linhas.append("  (nenhum voo encontrado com esses filtros)")
+            for v in voos:
+                nome = lambda c: cidades.get(c, {}).get("nome", c)
+                volta = (v.get("return_at") or "")[:10]
+                linhas.append(f"  • {nome(v['origin'])} → {nome(v['destination'])} · {v['departure_at'][:10]}"
+                              + (f" ↩ {volta}" if volta else "") + f" · <b>{v['price']} {moeda.upper()}</b>")
+        telegram("\n".join(linhas))
+    elif MANUAL:
+        telegram(f"✅ Busca concluída: {total} promoção(ões) enviada(s).")
 
     salvar_json(HIST, hist)
     salvar_json(ENVIADOS, enviados)

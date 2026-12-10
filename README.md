@@ -1,6 +1,6 @@
 # ✈️ Alerta de Passagens Relâmpago → Telegram
 
-Busca passagens a cada 2 horas, compara com o histórico de preços de cada rota e manda
+Busca passagens a cada 15 minutos, compara com o histórico de preços de cada rota e manda
 no seu Telegram quando aparece promoção. **100% gratuito**, roda 24h no GitHub Actions.
 
 ## Configuração (~10 minutos)
