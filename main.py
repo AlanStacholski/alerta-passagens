@@ -89,13 +89,18 @@ def buscar(origem, destino, mes_ida, ida_e_volta, moeda, direto):
     }
     if destino:
         params["destination"] = destino
-    try:
-        r = requests.get(API, params=params, timeout=40)
-        r.raise_for_status()
-        return r.json().get("data", []) or []
-    except Exception as e:
-        print(f"  ! erro buscando {origem}->{destino or '*'} {mes_ida}: {e}")
-        return []
+    for tentativa in range(3):
+        try:
+            r = requests.get(API, params=params, timeout=40)
+            if r.status_code == 400:
+                return []  # aeroporto/cidade sem dados nessa API
+            r.raise_for_status()
+            return r.json().get("data", []) or []
+        except Exception as e:
+            if tentativa == 2:
+                print(f"  ! erro buscando {origem}->{destino or '*'} {mes_ida}: {e}")
+            time.sleep(1 + tentativa * 2)
+    return []
 
 
 # ---------- filtros ----------
@@ -113,6 +118,10 @@ def passa_destino(voo, filtro, cidades):
         "regioes": regiao(pais),
         "continentes": continente(pais),
     }
+    # estado/cidade/aeroporto marcados explicitamente valem mais que "excluir"
+    for chave in ("aeroportos", "cidades", "estados"):
+        if checks[chave] and checks[chave].lower() in lista(filtro.get(chave)):
+            return True
     excluir = filtro.get("excluir", {}) or {}
     for chave, valor in checks.items():
         if valor and valor.lower() in lista(excluir.get(chave)):
@@ -145,9 +154,9 @@ def chave_rota(voo, ida_e_volta):
     return f'{voo["origin"]}-{voo["destination"]}-{"RT" if ida_e_volta else "OW"}'
 
 
-def avaliar(voo, a, hist, ida_e_volta):
+def avaliar(voo, a, hist, ida_e_volta, precos_agora=()):
     preco = voo["price"]
-    precos = hist.get(chave_rota(voo, ida_e_volta), [])
+    precos = hist.get(chave_rota(voo, ida_e_volta), []) + list(precos_agora)
     motivos = []
     if a.get("preco_maximo") and preco <= a["preco_maximo"]:
         motivos.append(f"abaixo do seu teto ({a['preco_maximo']})")
@@ -229,7 +238,7 @@ def main():
         if amplo or not consultas:
             consultas.append(None)  # busca "qualquer destino" e filtra depois
         print(f"> {a['nome']}")
-        melhores = {}
+        melhores, todos = {}, {}
         tarefas = [(o.upper(), d, m) for o in lista(a["origem"]) for d in consultas
                    for m in meses_entre(a["_de"], a["_ate"])]
         with ThreadPoolExecutor(max_workers=8) as pool:
@@ -243,6 +252,7 @@ def main():
                     if a.get("max_escalas") is not None and voo.get("transfers", 0) > a["max_escalas"]:
                         continue
                     k = chave_rota(voo, ida_e_volta)
+                    todos.setdefault(k, []).append(voo["price"])
                     if k not in melhores or voo["price"] < melhores[k]["price"]:
                         melhores[k] = voo
         print(f"  {len(tarefas)} consultas, {len(melhores)} rotas")
@@ -250,7 +260,7 @@ def main():
             resumo_manual.append((a, sorted(melhores.values(), key=lambda v: v["price"])[:3]))
 
         for k, voo in sorted(melhores.items(), key=lambda kv: kv[1]["price"]):
-            motivos = avaliar(voo, a, hist, ida_e_volta)
+            motivos = avaliar(voo, a, hist, ida_e_volta, todos.get(k, []))
             registrar(hist, voo, ida_e_volta)
             id_alerta = f"{a['nome']}|{k}|{voo['departure_at'][:10]}|{voo['price']}"
             if motivos and id_alerta not in enviados:
