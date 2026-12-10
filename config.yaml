@@ -2,26 +2,6 @@
 moeda: brl
 max_alertas_por_execucao: 15
 alertas:
-  - nome: Nordeste no feriado
-    ativo: true
-    origem:
-      - SAO
-      - CWB
-    destino:
-      estados:
-        - BA
-        - PE
-        - RN
-        - CE
-        - AL
-      cidades:
-        - FEN
-    partida_de: '2027-02-01'
-    partida_ate: '2027-04-30'
-    dias_min: 3
-    dias_max: 10
-    preco_maximo: 700
-    queda_minima_pct: 35
   - nome: Qualquer lugar, só ida, muito barato
     ativo: false
     origem:
@@ -31,3 +11,73 @@ alertas:
     partida_ate: '2027-03-31'
     preco_maximo: 250
     queda_minima_pct: 50
+  - nome: Novo alerta
+    ativo: true
+    origem:
+      - SAO
+      - BFH
+      - BHZ
+      - RIO
+    destino:
+      continentes:
+        - america_do_sul
+        - america_do_norte
+        - europa
+      regioes:
+        - america_do_sul
+        - america_central
+        - caribe
+        - america_do_norte
+        - europa_ocidental
+        - europa_central
+        - europa_norte
+        - europa_sul
+        - europa_leste
+      paises:
+        - PT
+        - GB
+        - FR
+        - GR
+        - IT
+        - DE
+        - CH
+        - ES
+        - UY
+        - AR
+        - CL
+        - PE
+      estados:
+        - SC
+      excluir:
+        paises:
+          - JO
+          - ZA
+          - CF
+          - RU
+          - BY
+          - UA
+          - CN
+          - KP
+          - KR
+          - JP
+          - NZ
+          - NC
+          - PG
+          - GN
+          - GQ
+          - GW
+          - DZ
+          - BO
+          - BW
+          - KH
+          - CV
+          - KZ
+          - AF
+          - SY
+          - PS
+          - IL
+    partida_de: '2027-12-11'
+    partida_ate: '2027-12-18'
+    dias_min: 6
+    dias_max: 10
+    queda_minima_pct: 45
