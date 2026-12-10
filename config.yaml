@@ -1,7 +1,7 @@
 # Gerado pelo painel. Pode editar aqui ou em docs/index.html (painel).
 moeda: brl
 max_alertas_por_execucao: 15
-# Meta por país, por pessoa (ida e volta saindo de CWB). Base Google Flights 10/12/2026 menos R$ 1.000.
+# Meta por país, por pessoa (ida e volta saindo de CWB). Base Google Flights 10/12/2026 menos R$ 1.000 (Europa) ou 30% abaixo da média (América do Sul).
 # Qualquer voo para o país abaixo da meta gera alerta.
 metas_pais:
   PT: 3000
@@ -12,10 +12,10 @@ metas_pais:
   DE: 4200
   CH: 4450
   ES: 3050
-  UY: 650
-  AR: 800
-  CL: 600
-  PE: 1750
+  UY: 1400
+  AR: 1600
+  CL: 1350
+  PE: 2300
 alertas:
   - nome: Qualquer lugar, só ida, muito barato
     ativo: false
