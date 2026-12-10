@@ -81,7 +81,7 @@ alertas:
     dias_min: 6
     dias_max: 10
     queda_minima_pct: 35
-  - nome: Novo alerta (cópia)
+  - nome: Novo alerta (Só Ida)
     ativo: true
     origem:
       - SAO
@@ -148,6 +148,4 @@ alertas:
           - IL
     partida_de: '2027-12-11'
     partida_ate: '2027-12-18'
-    dias_min: 6
-    dias_max: 10
     queda_minima_pct: 35
