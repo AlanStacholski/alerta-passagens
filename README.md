@@ -55,3 +55,10 @@ horas só o `preco_maximo` dispara alertas. O mesmo alerta não é repetido por 
 - Os preços vêm da base da Aviasales (buscas reais recentes de usuários). Cada alerta traz
   um link para **conferir no Google Flights** antes de comprar.
 - Rodar local: `pip install -r requirements.txt`, defina as 3 variáveis de ambiente e `python main.py`.
+
+## 🖥️ Painel para editar os alertas (sem mexer no YAML)
+Endereço: **https://alanstacholski.github.io/alerta-passagens/**
+
+Ativar uma única vez: no repositório, **Settings → Pages → Source: Deploy from a branch →
+Branch: `main` / pasta `/docs` → Save**. Depois de ~1 minuto o painel fica no ar.
+No primeiro acesso ele pede uma chave do GitHub (as instruções aparecem na própria tela).

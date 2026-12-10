@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel · Alertas de Passagens</title>
+<script src="js-yaml.min.js"></script>
+<style>
+  :root{--bg:#f4f1ea;--card:#fffdf8;--ink:#1d2430;--mute:#6b7280;--line:#e3ddd0;--acc:#0f6e6e;--acc2:#e8f3f2;--warn:#b4441c;--r:12px}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{padding:22px 20px 8px;max-width:980px;margin:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  header h1{font-size:22px;margin:0;flex:1;letter-spacing:-.01em}
+  main{max-width:980px;margin:auto;padding:8px 20px 80px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin:12px 0}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+  .row>label{flex:1;min-width:150px}
+  label{display:block;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+  input,select{width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:2px solid var(--acc);outline-offset:-1px}
+  button{font:inherit;border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;color:var(--ink)}
+  button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+  button.danger{color:var(--warn)}
+  button:disabled{opacity:.5;cursor:default}
+  .alert-item{display:flex;align-items:center;gap:12px}
+  .alert-item .info{flex:1;min-width:0}
+  .alert-item h3{margin:0;font-size:16px}
+  .alert-item p{margin:2px 0 0;color:var(--mute);font-size:13px}
+  .off{opacity:.55}
+  .switch{position:relative;width:42px;height:24px;flex:none}
+  .switch input{opacity:0;width:0;height:0}
+  .switch span{position:absolute;inset:0;background:#cfc8b8;border-radius:24px;transition:.2s;cursor:pointer}
+  .switch span:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+  .switch input:checked+span{background:var(--acc)}
+  .switch input:checked+span:before{transform:translateX(18px)}
+  fieldset{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:14px 0}
+  legend{font-weight:700;padding:0 6px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .chip{background:var(--acc2);color:var(--acc);border-radius:999px;padding:3px 6px 3px 10px;font-size:13px;display:flex;align-items:center;gap:4px}
+  .chip b{cursor:pointer;padding:0 4px}
+  .chip.ex{background:#fbe9e3;color:var(--warn)}
+  .checks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .checks label{text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink);font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer;background:#fff}
+  .checks label:has(input:checked){background:var(--acc);color:#fff;border-color:var(--acc)}
+  .checks input{display:none}
+  .sub{font-size:12px;color:var(--mute);margin:4px 0 0}
+  .bar{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 20px;display:flex;gap:10px;justify-content:flex-end;max-width:980px;margin:auto}
+  #toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:9}
+  .hidden{display:none}
+  .ac{position:relative}
+  .ac ul{position:absolute;z-index:5;left:0;right:0;top:100%;background:#fff;border:1px solid var(--line);border-radius:8px;list-style:none;margin:2px 0;padding:4px;max-height:220px;overflow:auto}
+  .ac li{padding:6px 8px;border-radius:6px;cursor:pointer;font-size:14px}
+  .ac li:hover,.ac li.sel{background:var(--acc2)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  td{padding:6px 4px;border-top:1px solid var(--line)}
+  a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header>
+  <h1>✈️ Alertas de Passagens</h1>
+  <button id="btnRun" class="hidden" title="Executa a busca agora no GitHub">🔎 Buscar agora</button>
+  <button id="btnLogout" class="hidden">Sair</button>
+</header>
+
+<main>
+  <!-- LOGIN -->
+  <section id="login" class="card hidden">
+    <h2 style="margin-top:0">Conectar ao GitHub</h2>
+    <p>O painel salva seus alertas direto no repositório. Para isso precisa de uma <b>chave de acesso</b> (feito uma única vez):</p>
+    <ol>
+      <li>Abra <a target="_blank" href="https://github.com/settings/personal-access-tokens/new">github.com → Fine-grained token</a>.</li>
+      <li>Nome: <i>painel-passagens</i>. Validade: a que preferir.</li>
+      <li><b>Repository access</b> → <i>Only select repositories</i> → <code>alerta-passagens</code>.</li>
+      <li><b>Permissions</b> → <i>Contents</i>: <b>Read and write</b> e <i>Actions</i>: <b>Read and write</b>.</li>
+      <li>Clique em <b>Generate token</b>, copie e cole abaixo.</li>
+    </ol>
+    <div class="row">
+      <label>Chave de acesso<input id="tok" type="password" placeholder="github_pat_..."></label>
+      <button class="pri" id="btnLogin">Conectar</button>
+    </div>
+    <p class="sub">A chave fica salva só neste navegador.</p>
+  </section>
+
+  <!-- LISTA -->
+  <section id="lista" class="hidden">
+    <div class="card row">
+      <label>Moeda<select id="gMoeda"><option value="brl">Real (BRL)</option><option value="usd">Dólar (USD)</option><option value="eur">Euro (EUR)</option></select></label>
+      <label>Máx. alertas por busca<input id="gMax" type="number" min="1"></label>
+    </div>
+    <div id="alerts"></div>
+    <button id="btnNew" class="pri">+ Novo alerta</button>
+
+    <div class="card">
+      <h3 style="margin-top:0">Últimos alertas enviados</h3>
+      <div id="recent" class="sub">Carregando…</div>
+    </div>
+  </section>
+
+  <!-- EDITOR -->
+  <section id="editor" class="card hidden">
+    <h2 style="margin-top:0" id="edTitle">Alerta</h2>
+    <div class="row">
+      <label style="flex:2">Nome do alerta<input id="fNome"></label>
+    </div>
+
+    <fieldset><legend>🛫 Origem</legend>
+      <div class="ac"><input id="fOrigemIn" placeholder="Digite cidade ou código (ex: São Paulo, GRU)"></div>
+      <div class="chips" id="fOrigem"></div>
+    </fieldset>
+
+    <fieldset><legend>🛬 Destino</legend>
+      <p class="sub">Sem nada marcado = qualquer destino. Se marcar vários, vale qualquer um deles.</p>
+      <label style="margin-top:10px">Continentes</label><div class="checks" id="fCont"></div>
+      <label style="margin-top:12px">Regiões</label><div class="checks" id="fReg"></div>
+      <label style="margin-top:12px">Países</label>
+      <div class="ac"><input id="fPaisIn" placeholder="Digite o país (ex: Portugal)"></div><div class="chips" id="fPais"></div>
+      <label style="margin-top:12px">Estados</label><div class="checks" id="fEst"></div>
+      <label style="margin-top:12px">Cidades</label>
+      <div class="ac"><input id="fCidIn" placeholder="Digite a cidade (ex: Lisboa)"></div><div class="chips" id="fCid"></div>
+      <label style="margin-top:12px">Aeroportos (código)</label>
+      <div class="ac"><input id="fAerIn" placeholder="Ex: CDG e Enter"></div><div class="chips" id="fAer"></div>
+      <label style="margin-top:12px">Excluir países</label>
+      <div class="ac"><input id="fExIn" placeholder="Digite o país a excluir"></div><div class="chips" id="fEx"></div>
+    </fieldset>
+
+    <fieldset><legend>📅 Datas</legend>
+      <div class="row">
+        <label>Ida a partir de<input id="fDe" type="date"></label>
+        <label>Ida até<input id="fAte" type="date"></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <label>Tipo<select id="fTipo"><option value="rt">Ida e volta</option><option value="ow">Só ida</option></select></label>
+        <label class="rtonly">Mínimo de dias<input id="fDmin" type="number" min="1"></label>
+        <label class="rtonly">Máximo de dias<input id="fDmax" type="number" min="1"></label>
+      </div>
+      <label style="margin-top:12px">Dias da semana da ida (vazio = qualquer)</label>
+      <div class="checks" id="fSem"></div>
+    </fieldset>
+
+    <fieldset><legend>💰 Quando avisar</legend>
+      <div class="row">
+        <label>Preço máximo<input id="fPreco" type="number" min="0" placeholder="ex: 3000"></label>
+        <label>Queda mínima vs. preço normal (%)<input id="fQueda" type="number" min="5" max="90"></label>
+        <label>Máx. escalas<select id="fEsc"><option value="">Qualquer</option><option value="0">Só direto</option><option value="1">Até 1</option><option value="2">Até 2</option></select></label>
+      </div>
+    </fieldset>
+
+    <div class="row" style="justify-content:flex-end">
+      <button id="btnCancel">Cancelar</button>
+      <button class="pri" id="btnOk">Salvar alerta</button>
+    </div>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+const REPO = "AlanStacholski/alerta-passagens";
+const API = "https://api.github.com/repos/" + REPO;
+const CONT = {america_do_sul:"América do Sul",america_do_norte:"América do Norte",europa:"Europa",asia:"Ásia",africa:"África",oceania:"Oceania"};
+const REG = {america_do_sul:"América do Sul",america_central:"América Central",caribe:"Caribe",america_do_norte:"América do Norte",
+  europa_ocidental:"Europa Ocidental",europa_central:"Europa Central",europa_norte:"Europa do Norte",europa_sul:"Europa do Sul",europa_leste:"Europa do Leste",
+  oriente_medio:"Oriente Médio",asia_central:"Ásia Central",sul_da_asia:"Sul da Ásia",sudeste_asiatico:"Sudeste Asiático",leste_asiatico:"Leste Asiático",
+  norte_da_africa:"Norte da África",africa_subsaariana:"África Subsaariana",oceania:"Oceania"};
+const EST = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO FL NY CA NV TX IL MASSACHUSETTS GA".split(" ");
+const SEM = {1:"Seg",2:"Ter",3:"Qua",4:"Qui",5:"Sex",6:"Sáb",7:"Dom"};
+const paisNome = new Intl.DisplayNames(["pt-BR"],{type:"region"});
+
+let token = localStorage.getItem("gh_tok") || "";
+let cfg = null, sha = null, cidades = {}, editIdx = -1;
+const $ = id => document.getElementById(id);
+const toast = (m, ms=2600) => { const t=$("toast"); t.textContent=m; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none", ms); };
+
+async function gh(path, opt={}) {
+  const r = await fetch(API + path, {...opt, headers:{Authorization:"Bearer "+token, Accept:"application/vnd.github+json", ...(opt.headers||{})}});
+  if (!r.ok && r.status !== 204) throw new Error(r.status + " " + (await r.text()).slice(0,200));
+  return r.status === 204 ? null : r.json();
+}
+const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,"")), c=>c.charCodeAt(0)));
+const b64e = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+
+async function carregar() {
+  try {
+    const f = await gh("/contents/config.yaml");
+    sha = f.sha; cfg = jsyaml.load(b64d(f.content), {schema: jsyaml.CORE_SCHEMA}) || {};
+    cfg.alertas ||= [];
+  } catch(e) {
+    if (String(e).startsWith("401")) { localStorage.removeItem("gh_tok"); token=""; show("login"); toast("Chave inválida."); return; }
+    toast("Erro ao carregar: " + e.message, 6000); return;
+  }
+  show("lista"); renderLista();
+  gh("/contents/dados/cidades.json").then(f => { cidades = JSON.parse(b64d(f.content)); }).catch(()=>{
+    fetch("https://raw.githubusercontent.com/"+REPO+"/main/dados/cidades.json").then(r=>r.json()).then(j=>cidades=j).catch(()=>{});
+  });
+  gh("/contents/dados/enviados.json").then(f => renderRecent(JSON.parse(b64d(f.content)))).catch(()=>$("recent").textContent="Nenhum ainda.");
+}
+
+function show(id) {
+  ["login","lista","editor"].forEach(s => $(s).classList.toggle("hidden", s!==id));
+  const on = id !== "login";
+  $("btnRun").classList.toggle("hidden", !on); $("btnLogout").classList.toggle("hidden", !on);
+}
+
+function resumo(a) {
+  const d = a.destino || {};
+  const partes = [];
+  (d.continentes||[]).forEach(c=>partes.push(CONT[c]||c));
+  (d.regioes||[]).forEach(c=>partes.push(REG[c]||c));
+  (d.paises||[]).forEach(c=>partes.push(paisNome.of(String(c).toUpperCase())));
+  (d.estados||[]).forEach(c=>partes.push(c));
+  (d.cidades||[]).forEach(c=>partes.push(cidades[c]?.nome||c));
+  (d.aeroportos||[]).forEach(c=>partes.push(c));
+  const dest = partes.length ? partes.join(", ") : "qualquer destino";
+  const dur = a.dias_min||a.dias_max ? ` · ${a.dias_min||1}–${a.dias_max||"∞"} dias` : " · só ida";
+  const preco = a.preco_maximo ? ` · até ${a.preco_maximo}` : "";
+  return `${(a.origem||[]).join(", ")} → ${dest} · ${fmtD(a.partida_de)} a ${fmtD(a.partida_ate)}${dur}${preco} · queda ${a.queda_minima_pct??30}%`;
+}
+const fmtD = d => d ? String(d).split("-").reverse().join("/") : "?";
+const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function renderLista() {
+  $("gMoeda").value = cfg.moeda || "brl";
+  $("gMax").value = cfg.max_alertas_por_execucao || 15;
+  $("alerts").innerHTML = cfg.alertas.map((a,i) => `
+    <div class="card alert-item ${a.ativo===false?"off":""}">
+      <label class="switch" title="Ligar/desligar"><input type="checkbox" data-tog="${i}" ${a.ativo===false?"":"checked"}><span></span></label>
+      <div class="info"><h3>${esc(a.nome)}</h3><p>${esc(resumo(a))}</p></div>
+      <button data-ed="${i}">Editar</button>
+      <button data-dup="${i}" title="Duplicar">⧉</button>
+      <button class="danger" data-del="${i}" title="Excluir">✕</button>
+    </div>`).join("") || `<p class="sub">Nenhum alerta ainda.</p>`;
+}
+
+function renderRecent(env) {
+  const rows = Object.entries(env).sort((a,b)=>b[1].localeCompare(a[1])).slice(0,15);
+  if (!rows.length) { $("recent").textContent = "Nenhum ainda."; return; }
+  $("recent").innerHTML = "<table>" + rows.map(([k,t]) => {
+    const [nome, rota, data, preco] = k.split("|");
+    const [o,d] = rota.split("-");
+    return `<tr><td>${esc(t.slice(0,16).replace("T"," "))}</td><td>${esc(nome)}</td><td>${esc(cidades[o]?.nome||o)} → ${esc(cidades[d]?.nome||d)}</td><td>${fmtD(data)}</td><td><b>${esc(preco)}</b></td></tr>`;
+  }).join("") + "</table>";
+}
+
+async function salvar(msg) {
+  cfg.moeda = $("gMoeda").value; cfg.max_alertas_por_execucao = +$("gMax").value || 15;
+  const texto = "# Gerado pelo painel. Pode editar aqui ou em docs/index.html (painel).\n" +
+    jsyaml.dump(cfg, {lineWidth:-1, noRefs:true});
+  try {
+    const r = await gh("/contents/config.yaml", {method:"PUT", body:JSON.stringify({message: msg, content: b64e(texto), sha})});
+    sha = r.content.sha; toast("✔ Salvo no GitHub");
+  } catch(e) {
+    if (String(e).startsWith("409")) { toast("O arquivo mudou em outro lugar. Recarregando…"); await carregar(); }
+    else toast("Erro ao salvar: " + e.message, 6000);
+  }
+}
+
+// ---------- chips & autocomplete ----------
+const state = {};
+function chips(id, cls="", label=v=>v) {
+  $(id).innerHTML = (state[id]||[]).map((v,i)=>`<span class="chip ${cls}">${esc(label(v))}<b data-rm="${id}:${i}">×</b></span>`).join("");
+}
+function addChip(id, v, label, cls) {
+  v = String(v).trim(); if (!v) return;
+  state[id] ||= []; if (!state[id].includes(v)) state[id].push(v); chips(id, cls, label);
+}
+const cidLabel = c => cidades[c] ? `${cidades[c].nome} (${c})` : c;
+const paisLabel = c => { try { return `${paisNome.of(c)} (${c})`; } catch { return c; } };
+function sugestCidades(q) {
+  q = q.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"");
+  const out = [];
+  for (const [c, v] of Object.entries(cidades)) {
+    const n = (v.nome||"").toLowerCase().normalize("NFD").replace(/\p{M}/gu,"");
+    if (c.toLowerCase() === q) out.unshift([c, cidLabel(c) + " · " + paisLabel(v.pais)]);
+    else if (n.startsWith(q)) out.push([c, cidLabel(c) + " · " + paisLabel(v.pais)]);
+    if (out.length > 12) break;
+  }
+  if (/^[a-z]{3}$/i.test(q) && !out.find(o=>o[0]===q.toUpperCase())) out.push([q.toUpperCase(), q.toUpperCase()+" (código)"]);
+  return out;
+}
+let PAISES = null;
+function sugestPaises(q) {
+  if (!PAISES) { const s = new Set(Object.values(cidades).map(v=>v.pais).filter(Boolean)); PAISES = [...s].map(c=>[c, paisLabel(c)]).sort((a,b)=>a[1].localeCompare(b[1])); }
+  q = q.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"");
+  return PAISES.filter(([c,l]) => c.toLowerCase()===q || l.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"").includes(q)).slice(0,12);
+}
+function autocomplete(inId, chipId, fonte, label, cls) {
+  const inp = $(inId), box = inp.parentElement; let ul, sel = 0, itens = [];
+  const fechar = () => { ul?.remove(); ul = null; };
+  const escolher = v => { addChip(chipId, v, label, cls); inp.value = ""; fechar(); inp.focus(); };
+  inp.addEventListener("input", () => {
+    fechar(); const q = inp.value.trim(); if (q.length < 2 || !fonte) return;
+    itens = fonte(q); if (!itens.length) return; sel = 0;
+    ul = document.createElement("ul");
+    ul.innerHTML = itens.map(([v,l],i)=>`<li data-v="${esc(v)}" class="${i?"":"sel"}">${esc(l)}</li>`).join("");
+    ul.onmousedown = e => { const li = e.target.closest("li"); if (li) { e.preventDefault(); escolher(li.dataset.v); } };
+    box.appendChild(ul);
+  });
+  inp.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { if (!ul) return; e.preventDefault(); sel = (sel + (e.key==="ArrowDown"?1:-1) + itens.length) % itens.length; [...ul.children].forEach((li,i)=>li.classList.toggle("sel", i===sel)); }
+    else if (e.key === "Enter") { e.preventDefault(); if (ul) escolher(itens[sel][0]); else if (!fonte) escolher(inp.value.toUpperCase()); }
+    else if (e.key === "Escape") fechar();
+  });
+  inp.addEventListener("blur", () => setTimeout(fechar, 150));
+}
+function checks(id, opts, sel) {
+  sel = (sel||[]).map(String);
+  $(id).innerHTML = Object.entries(opts).map(([v,l])=>`<label><input type="checkbox" value="${v}" ${sel.includes(String(v))?"checked":""}>${l}</label>`).join("");
+}
+const getChecks = id => [...$(id).querySelectorAll("input:checked")].map(i=>i.value);
+
+// ---------- editor ----------
+const hoje = () => new Date().toISOString().slice(0,10);
+const emDias = n => new Date(Date.now()+n*864e5).toISOString().slice(0,10);
+function abrir(i) {
+  editIdx = i;
+  const a = i >= 0 ? cfg.alertas[i] : {nome:"Novo alerta", origem:["SAO"], destino:{}, partida_de:emDias(15), partida_ate:emDias(120), dias_min:5, dias_max:15, queda_minima_pct:35};
+  const d = a.destino || {};
+  $("edTitle").textContent = i >= 0 ? "Editar alerta" : "Novo alerta";
+  $("fNome").value = a.nome || "";
+  state.fOrigem = (a.origem||[]).map(String); chips("fOrigem","",cidLabel);
+  state.fPais = (d.paises||[]).map(String); chips("fPais","",paisLabel);
+  state.fCid = (d.cidades||[]).map(String); chips("fCid","",cidLabel);
+  state.fAer = (d.aeroportos||[]).map(String); chips("fAer");
+  state.fEx = ((d.excluir||{}).paises||[]).map(String); chips("fEx","ex",paisLabel);
+  checks("fCont", CONT, d.continentes); checks("fReg", REG, d.regioes);
+  checks("fEst", Object.fromEntries(EST.map(e=>[e, e==="MASSACHUSETTS"?"MA (EUA)":e])), d.estados);
+  checks("fSem", SEM, a.dias_semana_ida);
+  $("fDe").value = a.partida_de ? String(a.partida_de) : hoje();
+  $("fAte").value = a.partida_ate ? String(a.partida_ate) : emDias(90);
+  const rt = !!(a.dias_min || a.dias_max);
+  $("fTipo").value = rt ? "rt" : "ow"; $("fDmin").value = a.dias_min || ""; $("fDmax").value = a.dias_max || "";
+  $("fPreco").value = a.preco_maximo || ""; $("fQueda").value = a.queda_minima_pct ?? 35;
+  $("fEsc").value = a.somente_direto ? "0" : (a.max_escalas ?? "");
+  tipo(); show("editor"); scrollTo(0,0);
+}
+function tipo() { document.querySelectorAll(".rtonly").forEach(e=>e.style.display = $("fTipo").value==="rt" ? "" : "none"); }
+
+function coletar() {
+  const nome = $("fNome").value.trim();
+  if (!nome) return toast("Dê um nome ao alerta."), null;
+  if (!state.fOrigem?.length) return toast("Adicione pelo menos uma origem."), null;
+  if (!$("fDe").value || !$("fAte").value || $("fAte").value < $("fDe").value) return toast("Confira as datas."), null;
+  const a = {nome, ativo: editIdx>=0 ? cfg.alertas[editIdx].ativo !== false : true, origem: state.fOrigem};
+  const d = {};
+  const put = (k,v) => { if (v && v.length) d[k] = v; };
+  put("continentes", getChecks("fCont")); put("regioes", getChecks("fReg")); put("paises", state.fPais);
+  put("estados", getChecks("fEst")); put("cidades", state.fCid); put("aeroportos", state.fAer);
+  if (state.fEx?.length) d.excluir = {paises: state.fEx};
+  a.destino = d;
+  a.partida_de = $("fDe").value; a.partida_ate = $("fAte").value;
+  if ($("fTipo").value === "rt") {
+    a.dias_min = +$("fDmin").value || 1; a.dias_max = +$("fDmax").value || 30;
+    if (a.dias_max < a.dias_min) return toast("Máximo de dias menor que o mínimo."), null;
+  }
+  const sem = getChecks("fSem").map(Number); if (sem.length) a.dias_semana_ida = sem;
+  const esc_ = $("fEsc").value;
+  if (esc_ === "0") a.somente_direto = true; else if (esc_) a.max_escalas = +esc_;
+  if (+$("fPreco").value) a.preco_maximo = +$("fPreco").value;
+  a.queda_minima_pct = +$("fQueda").value || 35;
+  return a;
+}
+
+// ---------- eventos ----------
+document.addEventListener("click", async e => {
+  const t = e.target;
+  if (t.dataset.rm) { const [id, i] = t.dataset.rm.split(":"); state[id].splice(+i,1); chips(id, id==="fEx"?"ex":"", id==="fPais"||id==="fEx"?paisLabel:(id==="fAer"?v=>v:cidLabel)); }
+  else if (t.dataset.ed) abrir(+t.dataset.ed);
+  else if (t.dataset.dup) { const c = structuredClone(cfg.alertas[+t.dataset.dup]); c.nome += " (cópia)"; cfg.alertas.splice(+t.dataset.dup+1,0,c); renderLista(); await salvar("Painel: duplica alerta"); }
+  else if (t.dataset.del) { const a = cfg.alertas[+t.dataset.del]; if (confirm(`Excluir o alerta "${a.nome}"?`)) { cfg.alertas.splice(+t.dataset.del,1); renderLista(); await salvar("Painel: exclui alerta"); } }
+});
+document.addEventListener("change", async e => {
+  if (e.target.dataset.tog) { const a = cfg.alertas[+e.target.dataset.tog]; a.ativo = e.target.checked; renderLista(); await salvar(`Painel: ${a.ativo?"liga":"desliga"} ${a.nome}`); }
+});
+$("gMoeda").onchange = () => salvar("Painel: moeda");
+$("gMax").onchange = () => salvar("Painel: limite de alertas");
+$("fTipo").onchange = tipo;
+$("btnNew").onclick = () => abrir(-1);
+$("btnCancel").onclick = () => { show("lista"); };
+$("btnOk").onclick = async () => {
+  const a = coletar(); if (!a) return;
+  if (editIdx >= 0) cfg.alertas[editIdx] = a; else cfg.alertas.push(a);
+  show("lista"); renderLista(); await salvar(`Painel: salva ${a.nome}`);
+};
+$("btnLogin").onclick = () => { token = $("tok").value.trim(); if (!token) return; localStorage.setItem("gh_tok", token); carregar(); };
+$("btnLogout").onclick = () => { localStorage.removeItem("gh_tok"); token=""; show("login"); };
+$("btnRun").onclick = async () => {
+  $("btnRun").disabled = true;
+  try { await gh("/actions/workflows/alertas.yml/dispatches", {method:"POST", body:JSON.stringify({ref:"main"})}); toast("🔎 Busca iniciada! Alertas chegam no Telegram em ~2 min.", 4500); }
+  catch(e) { toast("Erro: " + e.message, 6000); }
+  setTimeout(()=>$("btnRun").disabled=false, 15000);
+};
+
+autocomplete("fOrigemIn","fOrigem",sugestCidades,cidLabel);
+autocomplete("fCidIn","fCid",sugestCidades,cidLabel);
+autocomplete("fPaisIn","fPais",sugestPaises,paisLabel);
+autocomplete("fExIn","fEx",sugestPaises,paisLabel,"ex");
+autocomplete("fAerIn","fAer",null,v=>v);
+
+if (token) carregar(); else show("login");
+</script>
+</body>
+</html>
