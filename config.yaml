@@ -1,0 +1,49 @@
+# ============ CONFIGURAÇÃO DOS ALERTAS ============
+# Edite este arquivo (pode ser direto no site do GitHub) e salve.
+moeda: brl
+max_alertas_por_execucao: 15
+
+alertas:
+  - nome: "Europa barata saindo de SP"
+    ativo: true
+    origem: [SAO]              # cidade (SAO = todos aeroportos de SP) ou aeroporto (GRU)
+    destino:                   # use QUALQUER combinação; vale se bater em um deles
+      continentes: [europa]    # america_do_sul, america_do_norte, europa, asia, africa, oceania
+      regioes: []              # ex: europa_ocidental, caribe, sudeste_asiatico (veja continentes.py)
+      paises: []               # código ISO: PT, ES, IT, US...
+      estados: []              # UF: SC, BA, FL... (veja estados_br.py)
+      cidades: []              # código IATA da cidade: LIS, PAR, NYC
+      aeroportos: []           # código IATA do aeroporto: CDG, ORY
+      excluir:                 # opcional: tirar algo do resultado
+        paises: [RU, UA, BY]
+    partida_de: 2027-01-15     # janela de datas de ida
+    partida_ate: 2027-06-30
+    dias_min: 7                # duração da viagem (apague as duas linhas para só ida)
+    dias_max: 21
+    # dias_semana_ida: [4, 5, 6] # 1=seg ... 7=dom (opcional)
+    max_escalas: 1
+    somente_direto: false
+    preco_maximo: 3200         # alerta sempre que ficar abaixo disso
+    queda_minima_pct: 35       # ou quando cair X% abaixo do preço normal da rota
+
+  - nome: "Nordeste no feriado"
+    ativo: true
+    origem: [SAO, CWB]
+    destino:
+      estados: [BA, PE, RN, CE, AL]
+      cidades: [FEN]
+    partida_de: 2027-02-01
+    partida_ate: 2027-04-30
+    dias_min: 3
+    dias_max: 10
+    preco_maximo: 700
+    queda_minima_pct: 35
+
+  - nome: "Qualquer lugar, só ida, muito barato"
+    ativo: false
+    origem: [GRU]
+    destino: {}               # vazio = qualquer destino
+    partida_de: 2027-01-01
+    partida_ate: 2027-03-31
+    preco_maximo: 250
+    queda_minima_pct: 50
